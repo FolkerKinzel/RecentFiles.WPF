@@ -1,5 +1,4 @@
 ﻿using System.IO;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace FolkerKinzel.RecentFiles.WPF.Intls.Tests;
 
@@ -7,47 +6,44 @@ namespace FolkerKinzel.RecentFiles.WPF.Intls.Tests;
 public class RecentFilesPersistenceTests
 {
     [TestMethod]
-    [ExpectedException(typeof(ArgumentNullException))]
     public void RecentFilesPersistenceTest1()
-    {
-        using var persistence = new RecentFilesPersistence(null!);
-    }
-
-
+        => _ = Assert.ThrowsExactly<ArgumentNullException>(
+                            () => new RecentFilesPersistence(null!));
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
     public void RecentFilesPersistenceTest2()
-    {
-        using var persistence = new RecentFilesPersistence("test.txt");
-    }
+        => _ = Assert.ThrowsExactly<ArgumentException>(
+                            () => new RecentFilesPersistence("test.txt"));
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
     public void RecentFilesPersistenceTest3()
     {
         string path = Path.GetTempFileName();
+        Exception? exception = null;
+
         try
         {
             using var persistence = new RecentFilesPersistence(path);
         }
-        catch (ArgumentException)
+        catch (ArgumentException ex)
         {
             File.Delete(path);
-            throw;
+            exception = ex;
         }
+
+        _ = Assert.IsExactInstanceOfType<ArgumentException>(exception);
+
     }
 
     [TestMethod]
     public void RecentFilesPersistenceTest4()
     {
-        using var persistence = new RecentFilesPersistence(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        using var persistence = new RecentFilesPersistence(desktopPath);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
     public void RecentFilesPersistenceTest5()
-    {
-        using var persistence = new RecentFilesPersistence("C:\\te\"st.txt");
-    }
+        => _ = Assert.ThrowsExactly<ArgumentException>(
+                           () => new RecentFilesPersistence("C:\\te\"st.txt"));
 }

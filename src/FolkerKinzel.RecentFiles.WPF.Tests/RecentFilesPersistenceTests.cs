@@ -7,11 +7,9 @@ namespace FolkerKinzel.RecentFiles.WPF.Tests;
 public class RecentFilesPersistenceTests
 {
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
     public void RecentFilesPersistenceTest1()
-    {
-        using var per = new RecentFilesPersistence("IAmRelative");
-    }
+        => _ = Assert.ThrowsExactly<ArgumentException>(
+                () => new RecentFilesPersistence("IAmRelative"));
 
     [TestMethod]
     public async Task LoadAsyncTest1()

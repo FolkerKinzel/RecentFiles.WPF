@@ -1,26 +1,14 @@
-﻿using FolkerKinzel.RecentFiles.WPF;
-using FolkerKinzel.RecentFiles.WPF.Intls;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Security.Permissions;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
 
 namespace FolkerKinzel.RecentFiles.WPF.Tests;
 
 [TestClass]
 public class RecentFilesMenuTests
 {
-    private readonly string _fileName = Path.Combine(Environment.CurrentDirectory, $"{Environment.MachineName}.{Environment.UserName}.RF.txt");
-
-    
+    private readonly string _fileName 
+        = Path.Combine(Environment.CurrentDirectory, $"{Environment.MachineName}.{Environment.UserName}.RF.txt");
 
     [TestMethod()]
     public void RecentFilesMenuTest1()
@@ -29,15 +17,12 @@ public class RecentFilesMenuTests
         Assert.IsNotNull(menu);
     }
 
-    [DataTestMethod()]
+    [TestMethod]
     [DataRow(0)]
     [DataRow(11)]
-    [ExpectedException(typeof(ArgumentOutOfRangeException))]
-    public void RecentFilesMenuTest2(int maxFiles)
-    {
-        using var menu = new RecentFilesMenu(Environment.CurrentDirectory, maxFiles);
-        Assert.IsNotNull(menu);
-    }
+    public void RecentFilesMenuTest2(int maxItems)
+        => _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(
+            () => new RecentFilesMenu(Environment.CurrentDirectory, maxItems));
 
     [TestMethod()]
     public void RecentFilesMenuTest3()
@@ -47,11 +32,10 @@ public class RecentFilesMenuTests
     }
 
     [TestMethod()]
-    [ExpectedException(typeof(ArgumentNullException))]
     public void InitializeTest1()
     {
         using var menu = new RecentFilesMenu(Environment.CurrentDirectory);
-        menu.Initialize(null!);
+        Assert.ThrowsExactly<ArgumentNullException>(() => menu.Initialize(null!));
     }
 
     [STATestMethod()]
@@ -63,10 +47,10 @@ public class RecentFilesMenuTests
         }
 
         using var menu = new RecentFilesMenu(Environment.CurrentDirectory);
-        var menuItem = new System.Windows.Controls.MenuItem();
+        var menuItem = new MenuItem();
         menu.Initialize(menuItem);
 
-        menuItem.RaiseEvent(new System.Windows.RoutedEventArgs(FrameworkElement.LoadedEvent));
+        menuItem.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
         DispatcherUtil.DoEventsSync();
 
         Assert.IsFalse(menuItem.IsEnabled);
@@ -83,10 +67,10 @@ public class RecentFilesMenuTests
             """);
         using var menu = new RecentFilesMenu(Environment.CurrentDirectory);
 
-        var menuItem = new System.Windows.Controls.MenuItem();
+        var menuItem = new MenuItem();
         menu.Initialize(menuItem);
 
-        menuItem.RaiseEvent(new System.Windows.RoutedEventArgs(FrameworkElement.LoadedEvent));
+        menuItem.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
         DispatcherUtil.DoEventsSync();
 
         Assert.IsTrue(menuItem.IsEnabled);
@@ -102,7 +86,7 @@ public class RecentFilesMenuTests
 
         menu.TestClearRecentFiles();
 
-        await Task.Delay(500);
+        await Task.Delay(500, TestContext.CancellationToken);
 
         Assert.AreEqual(0, await menu.GetFilesCount());
     }
@@ -130,7 +114,7 @@ public class RecentFilesMenuTests
         void Menu_RecentFileSelected(object? sender, RecentFileSelectedEventArgs e) => opened = true;
     }
 
-    
+
 
     [STATestMethod()]
     public void MenuLoadedTest4()
@@ -151,10 +135,10 @@ public class RecentFilesMenuTests
             """);
         using var menu = new RecentFilesMenu(Environment.CurrentDirectory);
 
-        var menuItem = new System.Windows.Controls.MenuItem();
+        var menuItem = new MenuItem();
         menu.Initialize(menuItem);
 
-        menuItem.RaiseEvent(new System.Windows.RoutedEventArgs(FrameworkElement.LoadedEvent));
+        menuItem.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
         DispatcherUtil.DoEventsSync();
 
         Assert.IsTrue(menuItem.IsEnabled);
@@ -262,4 +246,6 @@ public class RecentFilesMenuTests
         string? fileName = Path.GetFileName(mostRecent);
         Assert.AreEqual(path, fileName);
     }
+
+    public TestContext TestContext { get; set; }
 }

@@ -37,11 +37,13 @@ public class UtilityTests
 
 #if NET48
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void IsPathFullyQualifiedTest1() => Assert.IsFalse(Utility.IsPathFullyQualified(new string(System.IO.Path.GetInvalidPathChars())));
+    public void IsPathFullyQualifiedTest1()
+        => _ = Assert.ThrowsExactly<ArgumentException>(
+            () => Utility.IsPathFullyQualified(new string(System.IO.Path.GetInvalidPathChars())));
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void IsPathFullyQualifiedTest2() => Assert.IsFalse(Utility.IsPathFullyQualified("C:\\" + new string('a', 64000)));
+    public void IsPathFullyQualifiedTest2()
+        => _ = Assert.ThrowsExactly<ArgumentException>(
+            () => Utility.IsPathFullyQualified("C:\\" + new string('a', 64000)));
 #endif
 }

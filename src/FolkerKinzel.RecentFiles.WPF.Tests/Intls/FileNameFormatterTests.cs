@@ -12,15 +12,15 @@ public class FileNameFormatterTests
 
         string output = FileNameFormatter.GetMenuItemHeaderFromFilename(input, 0);
 
-        Assert.IsTrue(output.StartsWith("_1: C:\\one"));
-        Assert.IsTrue(output.EndsWith("fifteen\\sixteen"));
-        StringAssert.Contains(output, FileNameFormatter.GetReplacement());
+        Assert.StartsWith("_1: C:\\one", output);
+        Assert.EndsWith("fifteen\\sixteen", output);
+        Assert.Contains(FileNameFormatter.GetReplacement(), output);
     }
 
     [TestMethod]
     public void GetMenuItemHeaderFromFilenameTest2()
     {
         string output = FileNameFormatter.GetMenuItemHeaderFromFilename("C:\\test.txt", 9);
-        Assert.AreEqual(output, "1_0: C:\\test.txt", false);
+        Assert.AreEqual("1_0: C:\\test.txt", output, false);
     }
 }
